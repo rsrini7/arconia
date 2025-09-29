@@ -1,0 +1,40 @@
+plugins {
+    id "code-quality-conventions"
+    id "java-conventions"
+    id "sbom-conventions"
+    id "release-conventions"
+}
+
+dependencies {
+    annotationProcessor "org.springframework.boot:spring-boot-autoconfigure-processor"
+    annotationProcessor "org.springframework.boot:spring-boot-configuration-processor"
+
+    api project(":arconia-dev:arconia-dev-services:arconia-dev-services-core")
+    api "org.springframework.boot:spring-boot-testcontainers"
+
+    implementation "org.springframework.boot:spring-boot-starter"
+    implementation "com.github.docker-java:docker-java-core:3.6.0"
+    implementation "com.github.docker-java:docker-java-transport-httpclient5:3.6.0"
+    implementation "org.apache.httpcomponents.core5:httpcore5:5.3.5"
+    implementation "org.springframework.boot:spring-boot-starter-actuator"
+    implementation "org.springframework.retry:spring-retry"
+    implementation "com.fasterxml.jackson.core:jackson-databind"
+
+    optional "org.springframework.boot:spring-boot-devtools"
+
+    testImplementation "org.springframework.boot:spring-boot-starter-test"
+    testImplementation "org.testcontainers:junit-jupiter"
+    testImplementation "org.springframework.boot:spring-boot-testcontainers"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            pom {
+                name = "Arconia Dev Services Docker Models"
+                description = "Arconia Dev Services for connecting to Docker containers running ML models."
+            }
+        }
+    }
+}
