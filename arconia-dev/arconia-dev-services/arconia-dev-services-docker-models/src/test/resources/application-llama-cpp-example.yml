@@ -1,0 +1,14 @@
+# Example configuration for llama.cpp server integration
+arconia:
+  dev:
+    services:
+      docker-models:
+        enabled: true
+        containers:
+          - name: "llama-cpp-container"
+            models:
+              # This matches your Spring AI configuration
+              ai/smollm2: "http://localhost:12434/engines/llama.cpp"
+            ports:
+              "12434": "12434"
+            auto-start: true

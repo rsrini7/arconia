@@ -1,0 +1,55 @@
+arconia:
+  dev:
+    services:
+      docker-models:
+        enabled: true
+        docker-host: "unix:///var/run/docker.sock"
+        registry:
+          url: "https://index.docker.io/v1/"
+          username: "${DOCKER_USERNAME:}"
+          password: "${DOCKER_PASSWORD:}"
+          email: "${DOCKER_EMAIL:}"
+        containers:
+          - name: "llama-cpp-container"
+            image: "llama-cpp-server:latest"
+            models:
+              # Match your Spring AI model configuration
+              ai/smollm2: "http://localhost:12434/engines/llama.cpp"
+              # Alternative names for the same endpoint
+              llama-cpp: "http://localhost:12434/engines/llama.cpp"
+              smollm2: "http://localhost:12434/engines/llama.cpp"
+            ports:
+              "12434": "12434"  # Match your Spring AI port
+            labels:
+              arconia.dev.service: "docker-models"
+              arconia.model.type: "llm"
+            auto-start: true
+            pull-image: false
+          - name: "nomic-embed-container"
+            image: "nomic-embed-text:latest"
+            models:
+              # Match your nomic embedding model
+              nomic-embed-text-v1.5: "http://localhost:11435/v1"
+              nomic-embed: "http://localhost:11435/v1"
+              embedder: "http://localhost:11435/v1"
+            environment:
+              MODEL_TYPE: "embedding"
+            ports:
+              "11435": "11435"
+            labels:
+              arconia.dev.service: "docker-models"
+              arconia.model.type: "embedding"
+            auto-start: true
+        health-check:
+          path: "/health"
+          timeout: "30s"
+          retry-attempts: 3
+          retry-delay: "5s"
+          expected-status-code: 200
+        connection:
+          timeout: "60s"
+          read-timeout: "60s"
+          max-connections: 10
+          pool-timeout: "30s"
+        shared: "DEV_MODE"
+        startup-timeout: "5m"
